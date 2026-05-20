@@ -1,7 +1,10 @@
 .env
+deploy/mysql/
 vendor/
 coverage/
 .phpunit.cache/
+coverage/
+coverage.xml
 .idea/
 .DS_Store
 

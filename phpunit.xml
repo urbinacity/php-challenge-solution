@@ -5,10 +5,18 @@
          colors="true"
          cacheDirectory=".phpunit.cache">
     <testsuites>
+        <testsuite name="Unit">
+            <directory>tests/Unit</directory>
+        </testsuite>
         <testsuite name="Integration">
             <directory>tests/Integration</directory>
         </testsuite>
     </testsuites>
+    <source>
+        <include>
+            <directory suffix=".php">src</directory>
+        </include>
+    </source>
     <php>
         <env name="APP_ENV" value="test"/>
         <env name="DB_HOST" value="mysql"/>
@@ -18,4 +26,3 @@
         <env name="DB_PASSWORD" value="analytics_password"/>
     </php>
 </phpunit>
-

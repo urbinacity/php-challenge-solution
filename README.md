@@ -208,3 +208,37 @@ curl -X POST "http://localhost:8080/api/accounts/1/segments/preview" \
 ```
 
 Public tests are intentionally incomplete. Hidden review checks may verify edge cases, account isolation, SQL safety, and validation consistency.
+
+## New test instructions for code coverage
+
+The main `Dockerfile` is for running the API. Tests and coverage use a separate **`Dockerfile.test`** image that includes the PCOV extension (not installed in the app image).
+
+Run the test suite (requires MySQL from Compose):
+
+```bash
+docker compose run --rm test composer test
+```
+
+Run tests with a coverage report (`coverage/` HTML + `coverage.xml`):
+
+```bash
+docker compose run --rm test composer test:coverage
+```
+
+Or use the helper script (defaults to 100% line coverage on `src/`):
+
+```bash
+./scripts/check-coverage.sh
+```
+
+Open the HTML report after a coverage run:
+
+```bash
+open coverage/index.html
+```
+
+Build only the test image:
+
+```bash
+docker compose build test
+```

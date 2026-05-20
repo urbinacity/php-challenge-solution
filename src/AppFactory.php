@@ -6,6 +6,7 @@ namespace Challenge;
 
 use Challenge\Database\ConnectionFactory;
 use Challenge\Http\JsonResponder;
+use Challenge\Http\SegmentPreviewValidator;
 use Challenge\Repositories\VisitorAnalyticsRepository;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -21,6 +22,7 @@ final class AppFactory
 
         $pdo = ConnectionFactory::createFromEnvironment();
         $repository = new VisitorAnalyticsRepository($pdo);
+        $segmentPreviewValidator = new SegmentPreviewValidator();
 
         $app->get('/health', function (Request $request, Response $response) use ($pdo): Response {
             $pdo->query('SELECT 1')->fetchColumn();
@@ -45,11 +47,26 @@ final class AppFactory
             ]);
         });
 
-        $app->post('/api/accounts/{accountId}/segments/preview', function (Request $request, Response $response): Response {
+        $app->post('/api/accounts/{accountId}/segments/preview', function (Request $request, Response $response, array $args) use ($repository, $segmentPreviewValidator): Response {
+            $accountId = (int) $args['accountId'];
+            $body = $request->getParsedBody();
+            $payload = is_array($body) ? $body : [];
+
+            $validation = $segmentPreviewValidator->validate($payload);
+
+            if (!$validation['valid']) {
+                return JsonResponder::json($response, [
+                    'error' => 'validation_failed',
+                    'fields' => $validation['errors'],
+                ], 422);
+            }
+
+            $preview = $repository->segmentPreview($accountId, $validation['rules'], $validation['limit']);
+
             return JsonResponder::json($response, [
-                'error' => 'not_implemented',
-                'message' => 'Segment preview is intentionally incomplete for this assessment.',
-            ], 501);
+                'count' => $preview['count'],
+                'visitors' => $preview['visitors'],
+            ]);
         });
 
         $app->addErrorMiddleware(true, true, true);
